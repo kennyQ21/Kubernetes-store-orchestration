@@ -1,0 +1,42 @@
+# Local development overrides (Kind cluster)
+ingress:
+  className: nginx
+  tls:
+    enabled: false
+
+postgresql:
+  storage:
+    size: 1Gi
+    storageClass: standard
+
+medusa:
+  image:
+    pullPolicy: Never    # Images loaded into Kind directly
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 1Gi
+
+storefront:
+  image:
+    pullPolicy: Never
+  resources:
+    requests:
+      cpu: 50m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 64Mi
+
+resourceQuota:
+  enabled: true
+  hard:
+    requestsCpu: "1"
+    requestsMemory: 2Gi
+    limitsCpu: "2"
+    limitsMemory: 4Gi
+    pods: "10"
+    persistentvolumeclaims: "3"

@@ -1,0 +1,24 @@
+# Local dev overrides
+environment: local
+baseDomain: localhost
+
+backend:
+  image:
+    pullPolicy: Never
+  replicas: 1
+
+dashboard:
+  image:
+    pullPolicy: Never
+  replicas: 1
+
+postgresql:
+  storage:
+    size: 1Gi
+    storageClass: standard
+
+ingress:
+  enabled: true
+  domain: platform.localhost
+  tls:
+    enabled: false

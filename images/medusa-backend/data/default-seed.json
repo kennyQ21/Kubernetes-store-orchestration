@@ -1,0 +1,160 @@
+{
+  "store": {
+    "currencies": ["eur", "usd"]
+  },
+  "regions": [
+    {
+      "id": "test-region",
+      "name": "Test Region",
+      "currency_code": "usd",
+      "tax_rate": 0,
+      "payment_providers": ["manual"],
+      "fulfillment_providers": ["manual"],
+      "countries": ["us"]
+    }
+  ],
+  "products": [
+    {
+      "title": "Medusa T-Shirt",
+      "subtitle": null,
+      "description": "A comfortable t-shirt with the Medusa logo",
+      "handle": "medusa-t-shirt",
+      "is_giftcard": false,
+      "weight": 400,
+      "images": [],
+      "options": [
+        {
+          "title": "Size",
+          "values": ["S", "M", "L", "XL"]
+        }
+      ],
+      "variants": [
+        {
+          "title": "Small",
+          "prices": [{ "currency_code": "usd", "amount": 1999 }, { "currency_code": "eur", "amount": 1799 }],
+          "options": [{ "value": "S" }],
+          "inventory_quantity": 100,
+          "manage_inventory": true
+        },
+        {
+          "title": "Medium",
+          "prices": [{ "currency_code": "usd", "amount": 1999 }, { "currency_code": "eur", "amount": 1799 }],
+          "options": [{ "value": "M" }],
+          "inventory_quantity": 100,
+          "manage_inventory": true
+        },
+        {
+          "title": "Large",
+          "prices": [{ "currency_code": "usd", "amount": 2199 }, { "currency_code": "eur", "amount": 1999 }],
+          "options": [{ "value": "L" }],
+          "inventory_quantity": 100,
+          "manage_inventory": true
+        },
+        {
+          "title": "Extra Large",
+          "prices": [{ "currency_code": "usd", "amount": 2199 }, { "currency_code": "eur", "amount": 1999 }],
+          "options": [{ "value": "XL" }],
+          "inventory_quantity": 100,
+          "manage_inventory": true
+        }
+      ]
+    },
+    {
+      "title": "Medusa Hoodie",
+      "subtitle": null,
+      "description": "A warm hoodie with the Medusa logo",
+      "handle": "medusa-hoodie",
+      "is_giftcard": false,
+      "weight": 600,
+      "images": [],
+      "options": [
+        {
+          "title": "Size",
+          "values": ["S", "M", "L"]
+        }
+      ],
+      "variants": [
+        {
+          "title": "Small",
+          "prices": [{ "currency_code": "usd", "amount": 3999 }, { "currency_code": "eur", "amount": 3599 }],
+          "options": [{ "value": "S" }],
+          "inventory_quantity": 50,
+          "manage_inventory": true
+        },
+        {
+          "title": "Medium",
+          "prices": [{ "currency_code": "usd", "amount": 3999 }, { "currency_code": "eur", "amount": 3599 }],
+          "options": [{ "value": "M" }],
+          "inventory_quantity": 50,
+          "manage_inventory": true
+        },
+        {
+          "title": "Large",
+          "prices": [{ "currency_code": "usd", "amount": 4299 }, { "currency_code": "eur", "amount": 3899 }],
+          "options": [{ "value": "L" }],
+          "inventory_quantity": 50,
+          "manage_inventory": true
+        }
+      ]
+    },
+    {
+      "title": "Medusa Mug",
+      "subtitle": null,
+      "description": "A ceramic mug perfect for your morning coffee",
+      "handle": "medusa-mug",
+      "is_giftcard": false,
+      "weight": 350,
+      "images": [],
+      "options": [
+        {
+          "title": "Color",
+          "values": ["White", "Black"]
+        }
+      ],
+      "variants": [
+        {
+          "title": "White",
+          "prices": [{ "currency_code": "usd", "amount": 1299 }, { "currency_code": "eur", "amount": 1099 }],
+          "options": [{ "value": "White" }],
+          "inventory_quantity": 200,
+          "manage_inventory": true
+        },
+        {
+          "title": "Black",
+          "prices": [{ "currency_code": "usd", "amount": 1299 }, { "currency_code": "eur", "amount": 1099 }],
+          "options": [{ "value": "Black" }],
+          "inventory_quantity": 200,
+          "manage_inventory": true
+        }
+      ]
+    }
+  ],
+  "shipping_options": [
+    {
+      "name": "Standard Shipping",
+      "region_id": "test-region",
+      "provider_id": "manual",
+      "data": {
+        "id": "manual-fulfillment"
+      },
+      "price_type": "flat_rate",
+      "amount": 500
+    },
+    {
+      "name": "Express Shipping",
+      "region_id": "test-region",
+      "provider_id": "manual",
+      "data": {
+        "id": "manual-fulfillment"
+      },
+      "price_type": "flat_rate",
+      "amount": 1500
+    }
+  ],
+  "users": [
+    {
+      "email": "admin@medusa-test.com",
+      "password": "supersecret"
+    }
+  ]
+}

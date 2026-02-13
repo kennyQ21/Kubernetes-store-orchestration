@@ -1,0 +1,198 @@
+{
+  "store": {
+    "currencies": ["eur", "usd"]
+  },
+  "regions": [
+    {
+      "id": "test-region",
+      "name": "North America",
+      "currency_code": "usd",
+      "tax_rate": 0,
+      "payment_providers": ["manual"],
+      "fulfillment_providers": ["manual"],
+      "countries": ["us"]
+    }
+  ],
+  "products": [
+    {
+      "title": "Classic Cotton T-Shirt",
+      "subtitle": "Everyday Essential",
+      "description": "Premium 100% organic cotton t-shirt with a relaxed fit. Soft, breathable, and built to last.",
+      "handle": "classic-cotton-tshirt",
+      "is_giftcard": false,
+      "weight": 200,
+      "images": [],
+      "options": [
+        {
+          "title": "Size",
+          "values": ["XS", "S", "M", "L", "XL"]
+        }
+      ],
+      "variants": [
+        {
+          "title": "XS",
+          "prices": [{ "currency_code": "usd", "amount": 2499 }, { "currency_code": "eur", "amount": 2299 }],
+          "options": [{ "value": "XS" }],
+          "inventory_quantity": 120,
+          "manage_inventory": true
+        },
+        {
+          "title": "S",
+          "prices": [{ "currency_code": "usd", "amount": 2499 }, { "currency_code": "eur", "amount": 2299 }],
+          "options": [{ "value": "S" }],
+          "inventory_quantity": 150,
+          "manage_inventory": true
+        },
+        {
+          "title": "M",
+          "prices": [{ "currency_code": "usd", "amount": 2499 }, { "currency_code": "eur", "amount": 2299 }],
+          "options": [{ "value": "M" }],
+          "inventory_quantity": 200,
+          "manage_inventory": true
+        },
+        {
+          "title": "L",
+          "prices": [{ "currency_code": "usd", "amount": 2499 }, { "currency_code": "eur", "amount": 2299 }],
+          "options": [{ "value": "L" }],
+          "inventory_quantity": 180,
+          "manage_inventory": true
+        },
+        {
+          "title": "XL",
+          "prices": [{ "currency_code": "usd", "amount": 2799 }, { "currency_code": "eur", "amount": 2599 }],
+          "options": [{ "value": "XL" }],
+          "inventory_quantity": 100,
+          "manage_inventory": true
+        }
+      ]
+    },
+    {
+      "title": "Slim Fit Denim Jeans",
+      "subtitle": "Modern Classic",
+      "description": "Stretch denim jeans with a modern slim fit. Dark indigo wash with subtle fading.",
+      "handle": "slim-fit-denim-jeans",
+      "is_giftcard": false,
+      "weight": 800,
+      "images": [],
+      "options": [
+        {
+          "title": "Size",
+          "values": ["28", "30", "32", "34", "36"]
+        }
+      ],
+      "variants": [
+        {
+          "title": "28",
+          "prices": [{ "currency_code": "usd", "amount": 5999 }, { "currency_code": "eur", "amount": 5499 }],
+          "options": [{ "value": "28" }],
+          "inventory_quantity": 60,
+          "manage_inventory": true
+        },
+        {
+          "title": "30",
+          "prices": [{ "currency_code": "usd", "amount": 5999 }, { "currency_code": "eur", "amount": 5499 }],
+          "options": [{ "value": "30" }],
+          "inventory_quantity": 80,
+          "manage_inventory": true
+        },
+        {
+          "title": "32",
+          "prices": [{ "currency_code": "usd", "amount": 5999 }, { "currency_code": "eur", "amount": 5499 }],
+          "options": [{ "value": "32" }],
+          "inventory_quantity": 100,
+          "manage_inventory": true
+        },
+        {
+          "title": "34",
+          "prices": [{ "currency_code": "usd", "amount": 5999 }, { "currency_code": "eur", "amount": 5499 }],
+          "options": [{ "value": "34" }],
+          "inventory_quantity": 70,
+          "manage_inventory": true
+        },
+        {
+          "title": "36",
+          "prices": [{ "currency_code": "usd", "amount": 6499 }, { "currency_code": "eur", "amount": 5999 }],
+          "options": [{ "value": "36" }],
+          "inventory_quantity": 40,
+          "manage_inventory": true
+        }
+      ]
+    },
+    {
+      "title": "Canvas Sneakers",
+      "subtitle": "Street Style",
+      "description": "Lightweight canvas sneakers with vulcanized sole. Perfect for everyday wear.",
+      "handle": "canvas-sneakers",
+      "is_giftcard": false,
+      "weight": 600,
+      "images": [],
+      "options": [
+        {
+          "title": "Size",
+          "values": ["7", "8", "9", "10", "11"]
+        }
+      ],
+      "variants": [
+        {
+          "title": "Size 7",
+          "prices": [{ "currency_code": "usd", "amount": 4499 }, { "currency_code": "eur", "amount": 4199 }],
+          "options": [{ "value": "7" }],
+          "inventory_quantity": 50,
+          "manage_inventory": true
+        },
+        {
+          "title": "Size 8",
+          "prices": [{ "currency_code": "usd", "amount": 4499 }, { "currency_code": "eur", "amount": 4199 }],
+          "options": [{ "value": "8" }],
+          "inventory_quantity": 60,
+          "manage_inventory": true
+        },
+        {
+          "title": "Size 9",
+          "prices": [{ "currency_code": "usd", "amount": 4499 }, { "currency_code": "eur", "amount": 4199 }],
+          "options": [{ "value": "9" }],
+          "inventory_quantity": 70,
+          "manage_inventory": true
+        },
+        {
+          "title": "Size 10",
+          "prices": [{ "currency_code": "usd", "amount": 4499 }, { "currency_code": "eur", "amount": 4199 }],
+          "options": [{ "value": "10" }],
+          "inventory_quantity": 60,
+          "manage_inventory": true
+        },
+        {
+          "title": "Size 11",
+          "prices": [{ "currency_code": "usd", "amount": 4799 }, { "currency_code": "eur", "amount": 4499 }],
+          "options": [{ "value": "11" }],
+          "inventory_quantity": 40,
+          "manage_inventory": true
+        }
+      ]
+    }
+  ],
+  "shipping_options": [
+    {
+      "name": "Standard Shipping",
+      "region_id": "test-region",
+      "provider_id": "manual",
+      "data": { "id": "manual-fulfillment" },
+      "price_type": "flat_rate",
+      "amount": 499
+    },
+    {
+      "name": "Express Shipping",
+      "region_id": "test-region",
+      "provider_id": "manual",
+      "data": { "id": "manual-fulfillment" },
+      "price_type": "flat_rate",
+      "amount": 1299
+    }
+  ],
+  "users": [
+    {
+      "email": "admin@medusa-test.com",
+      "password": "supersecret"
+    }
+  ]
+}

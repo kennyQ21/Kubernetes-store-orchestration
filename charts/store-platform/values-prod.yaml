@@ -1,0 +1,27 @@
+# Production/VPS overrides
+environment: production
+baseDomain: urumi.ai
+
+backend:
+  image:
+    pullPolicy: Always
+    repository: registry.example.com/platform-backend
+  replicas: 2
+
+dashboard:
+  image:
+    pullPolicy: Always
+    repository: registry.example.com/platform-dashboard
+  replicas: 2
+
+postgresql:
+  storage:
+    size: 10Gi
+    storageClass: local-path
+
+ingress:
+  enabled: true
+  domain: platform.urumi.ai
+  tls:
+    enabled: true
+    secretName: platform-tls

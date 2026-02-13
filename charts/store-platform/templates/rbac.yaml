@@ -1,0 +1,41 @@
+{{- if .Values.rbac.enabled }}
+# ClusterRole: allows backend to manage namespaces, deployments, services, etc.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: store-platform-provisioner
+  labels:
+    {{- include "platform.labels" . | nindent 4 }}
+rules:
+  # Namespace management
+  - apiGroups: [""]
+    resources: ["namespaces"]
+    verbs: ["get", "list", "create", "delete", "watch"]
+  # Core resources (read-only for monitoring)
+  - apiGroups: [""]
+    resources: ["pods", "services", "events", "persistentvolumeclaims", "secrets", "configmaps"]
+    verbs: ["get", "list", "watch"]
+  # Deployments and StatefulSets (read for monitoring)
+  - apiGroups: ["apps"]
+    resources: ["deployments", "statefulsets"]
+    verbs: ["get", "list", "watch"]
+  # Ingress read
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: store-platform-provisioner-binding
+  labels:
+    {{- include "platform.labels" . | nindent 4 }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ .Values.serviceAccount.name }}
+    namespace: {{ .Release.Namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: store-platform-provisioner
+{{- end }}

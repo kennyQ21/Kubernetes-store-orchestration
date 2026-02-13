@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "medusa-store.fullname" . }}-medusa-data
+  labels:
+    {{- include "medusa-store.labels" . | nindent 4 }}
+    app.kubernetes.io/component: medusa-backend
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 256Mi
+  {{- if .Values.medusa.dataStorage.storageClass }}
+  storageClassName: {{ .Values.medusa.dataStorage.storageClass }}
+  {{- end }}

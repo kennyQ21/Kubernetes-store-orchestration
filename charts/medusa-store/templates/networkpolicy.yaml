@@ -1,0 +1,62 @@
+{{- if .Values.networkPolicy.enabled }}
+# Default deny all ingress
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "medusa-store.fullname" . }}-default-deny
+  labels:
+    {{- include "medusa-store.labels" . | nindent 4 }}
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+---
+# Allow ingress controller to reach storefront and medusa
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "medusa-store.fullname" . }}-allow-ingress
+  labels:
+    {{- include "medusa-store.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "medusa-store.selectorLabels" . | nindent 6 }}
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              app.kubernetes.io/name: ingress-nginx
+    - from:
+        - podSelector: {}
+---
+# Allow medusa backend to reach postgres and redis
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "medusa-store.fullname" . }}-allow-internal
+  labels:
+    {{- include "medusa-store.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "medusa-store.selectorLabels" . | nindent 6 }}
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "medusa-store.selectorLabels" . | nindent 14 }}
+      ports:
+        - port: {{ .Values.postgresql.port }}
+          protocol: TCP
+        - port: {{ .Values.redis.port }}
+          protocol: TCP
+        - port: {{ .Values.medusa.port }}
+          protocol: TCP
+        - port: 80
+          protocol: TCP
+{{- end }}

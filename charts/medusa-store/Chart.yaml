@@ -1,0 +1,6 @@
+apiVersion: v2
+name: medusa-store
+description: Helm chart for provisioning an isolated MedusaJS ecommerce store
+type: application
+version: 1.0.0
+appVersion: "1.20.6"

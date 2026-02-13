@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "medusa-store.fullname" . }}-medusa
+  labels:
+    {{- include "medusa-store.labels" . | nindent 4 }}
+    app.kubernetes.io/component: medusa-backend
+spec:
+  type: ClusterIP
+  ports:
+    - port: {{ .Values.medusa.port }}
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    {{- include "medusa-store.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: medusa-backend

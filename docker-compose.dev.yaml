@@ -1,0 +1,45 @@
+# docker-compose.dev.yaml — Run platform components locally for development
+# This is for iterating on backend/dashboard code without a full K8s cluster.
+version: "3.9"
+
+services:
+  # Platform PostgreSQL
+  platform-db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: platform
+      POSTGRES_USER: platform
+      POSTGRES_PASSWORD: devpassword
+    ports:
+      - "5432:5432"
+    volumes:
+      - platform-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U platform"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # FastAPI Backend (development mode)
+  backend:
+    build: ./backend
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    ports:
+      - "8000:8000"
+    environment:
+      ENVIRONMENT: local
+      DATABASE_URL: "postgresql+asyncpg://platform:devpassword@platform-db:5432/platform"
+      DATABASE_URL_SYNC: "postgresql://platform:devpassword@platform-db:5432/platform"
+      IN_CLUSTER: "false"
+      BASE_DOMAIN: localhost
+      CHARTS_DIR: /app/charts
+    volumes:
+      - ./backend/app:/app/app
+      - ./charts:/app/charts
+      - ${HOME}/.kube/config:/root/.kube/config:ro
+    depends_on:
+      platform-db:
+        condition: service_healthy
+
+volumes:
+  platform-pgdata:

@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Store Admin Panel</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f0f2f5; color: #1a1a2e; line-height: 1.5;
+    }
+    /* Layout */
+    .sidebar {
+      position: fixed; top: 0; left: 0; width: 220px; height: 100vh;
+      background: #1a1a2e; color: #fff; padding: 24px 0; z-index: 100;
+    }
+    .sidebar h1 { font-size: 1.1rem; padding: 0 20px 20px; border-bottom: 1px solid #2d2d5e; }
+    .sidebar nav { padding: 12px 0; }
+    .sidebar nav a {
+      display: block; padding: 10px 20px; color: #a0a0cc; text-decoration: none;
+      font-size: 0.9rem; transition: all 0.2s;
+    }
+    .sidebar nav a:hover, .sidebar nav a.active { color: #fff; background: #2d2d5e; }
+    .sidebar nav a .icon { margin-right: 8px; }
+    .main { margin-left: 220px; padding: 24px 32px; min-height: 100vh; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #ddd;
+    }
+    .topbar h2 { font-size: 1.4rem; }
+    .badge {
+      display: inline-block; padding: 2px 10px; border-radius: 12px;
+      font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+    }
+    .badge-green { background: #d4edda; color: #155724; }
+    .badge-yellow { background: #fff3cd; color: #856404; }
+    .badge-blue { background: #cce5ff; color: #004085; }
+    .badge-red { background: #f8d7da; color: #721c24; }
+    .badge-gray { background: #e2e3e5; color: #383d41; }
+
+    /* Cards */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat-card {
+      background: #fff; border-radius: 10px; padding: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .stat-card .label { font-size: 0.8rem; color: #888; text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-card .value { font-size: 1.8rem; font-weight: 700; color: #1a1a2e; margin-top: 4px; }
+    .stat-card .sub { font-size: 0.8rem; color: #999; margin-top: 2px; }
+
+    /* Table */
+    .card { background: #fff; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); overflow: hidden; margin-bottom: 24px; }
+    .card-header {
+      padding: 16px 20px; border-bottom: 1px solid #eee;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .card-header h3 { font-size: 1rem; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; padding: 10px 20px; font-size: 0.75rem; text-transform: uppercase; color: #888; background: #fafbfc; }
+    td { padding: 12px 20px; border-top: 1px solid #f0f0f0; font-size: 0.9rem; }
+    tr:hover td { background: #f8f9fa; }
+
+    /* Buttons */
+    .btn {
+      display: inline-block; padding: 8px 18px; border: none; border-radius: 6px;
+      font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-primary { background: #e94560; color: #fff; }
+    .btn-primary:hover { background: #c73851; }
+    .btn-secondary { background: #eee; color: #333; }
+    .btn-secondary:hover { background: #ddd; }
+    .btn-sm { padding: 5px 12px; font-size: 0.8rem; }
+
+    /* Login */
+    .login-wrap {
+      display: flex; justify-content: center; align-items: center; min-height: 100vh;
+    }
+    .login-box {
+      background: #fff; padding: 40px; border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08); width: 380px; max-width: 90vw;
+    }
+    .login-box h2 { text-align: center; margin-bottom: 24px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: #555; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 6px;
+      font-size: 0.9rem; transition: border 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none; border-color: #e94560;
+    }
+    .error-msg { color: #e94560; font-size: 0.85rem; margin-top: 8px; text-align: center; }
+    .loading-text { color: #888; text-align: center; padding: 40px; }
+
+    /* Modal */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+      z-index: 200; justify-content: center; align-items: center;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: #fff; border-radius: 12px; padding: 28px; width: 480px;
+      max-width: 90vw; max-height: 85vh; overflow-y: auto;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+    }
+    .modal h3 { margin-bottom: 20px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+    /* Tabs for detail views */
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .detail-item .label { font-size: 0.75rem; color: #888; text-transform: uppercase; }
+    .detail-item .value { font-size: 0.95rem; font-weight: 500; }
+
+    /* empty state */
+    .empty { text-align: center; padding: 40px; color: #999; }
+    .hidden { display: none !important; }
+
+    /* storefront link */
+    .store-link { color: #e94560; text-decoration: none; font-weight: 600; }
+    .store-link:hover { text-decoration: underline; }
+
+    /* Utility classes (moved from inline styles) */
+    .login-subtitle { text-align: center; color: #888; margin-bottom: 20px; font-size: 0.9rem; }
+    .btn-full { width: 100%; margin-top: 12px; }
+    .sidebar-bottom { position: absolute; bottom: 20px; left: 0; right: 0; padding: 0 20px; }
+    .sidebar-bottom .back-link { color: #a0a0cc; font-size: 0.85rem; }
+    .sidebar-bottom .logout-link { color: #e94560; font-size: 0.85rem; text-decoration: none; margin-top: 8px; display: inline-block; }
+    .settings-card-inner { padding: 24px; }
+    .section-heading { margin: 16px 0 8px; }
+    .status-online { color: #28a745; }
+    .clickable-row { cursor: pointer; }
+    .detail-grid-spaced { margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════ LOGIN SCREEN ═══════ -->
+<div id="login-screen" class="login-wrap">
+  <div class="login-box">
+    <h2>🔐 Store Admin</h2>
+    <p class="login-subtitle">
+      Sign in to manage your store
+    </p>
+    <div class="form-group">
+      <label for="login-email">Email</label>
+      <input type="email" id="login-email" value="admin@medusa-test.com">
+    </div>
+    <div class="form-group">
+      <label for="login-password">Password</label>
+      <input type="password" id="login-password" value="supersecret">
+    </div>
+    <div id="login-error" class="error-msg hidden"></div>
+    <button class="btn btn-primary btn-full" onclick="doLogin()">Sign In</button>
+  </div>
+</div>
+
+<!-- ═══════ ADMIN SHELL ═══════ -->
+<div id="admin-shell" class="hidden">
+  <div class="sidebar">
+    <h1>⚙️ Admin Panel</h1>
+    <nav>
+      <a href="#" class="active" data-page="orders"><span class="icon">🧾</span> Orders</a>
+      <a href="#" data-page="dashboard"><span class="icon">📊</span> Dashboard</a>
+      <a href="#" data-page="products"><span class="icon">📦</span> Products</a>
+      <a href="#" data-page="customers"><span class="icon">👥</span> Customers</a>
+      <a href="#" data-page="settings"><span class="icon">⚙️</span> Settings</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <a href="/" class="store-link back-link">← Back to Storefront</a>
+      <br>
+      <a href="#" onclick="doLogout()" class="logout-link">Logout</a>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- ORDERS (default page) -->
+    <div id="page-orders" class="page">
+      <div class="topbar"><h2>Orders</h2></div>
+      <div class="card">
+        <div id="orders-table"><p class="loading-text">Loading...</p></div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page hidden">
+      <div class="topbar"><h2>Dashboard</h2></div>
+      <div class="stats" id="dashboard-stats"></div>
+      <div class="card">
+        <div class="card-header"><h3>Recent Orders</h3></div>
+        <div id="recent-orders"><p class="loading-text">Loading...</p></div>
+      </div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div id="page-products" class="page hidden">
+      <div class="topbar">
+        <h2>Products</h2>
+        <button class="btn btn-primary" onclick="openAddProduct()">+ Add Product</button>
+      </div>
+      <div class="card">
+        <div id="products-table"><p class="loading-text">Loading...</p></div>
+      </div>
+    </div>
+
+    <!-- CUSTOMERS -->
+    <div id="page-customers" class="page hidden">
+      <div class="topbar"><h2>Customers</h2></div>
+      <div class="card">
+        <div id="customers-table"><p class="loading-text">Loading...</p></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="page-settings" class="page hidden">
+      <div class="topbar"><h2>Store Settings</h2></div>
+      <div class="card settings-card-inner">
+        <div id="settings-detail"><p class="loading-text">Loading...</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ ADD-PRODUCT MODAL ═══════ -->
+<div id="add-product-modal" class="modal-overlay">
+  <div class="modal">
+    <h3>Add New Product</h3>
+    <div class="form-group">
+      <label>Title</label>
+      <input type="text" id="prod-title" placeholder="My Product">
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="prod-description" rows="3" placeholder="Product description..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Handle (slug)</label>
+      <input type="text" id="prod-handle" placeholder="my-product">
+    </div>
+    <div class="form-group">
+      <label>Variant Title</label>
+      <input type="text" id="prod-variant-title" value="Default" placeholder="e.g. One Size">
+    </div>
+    <div class="form-group">
+      <label>Price (cents)</label>
+      <input type="number" id="prod-price" placeholder="1000" value="1000">
+    </div>
+    <div class="form-group">
+      <label>Currency</label>
+      <input type="text" id="prod-currency" value="usd" maxlength="3">
+    </div>
+    <div class="form-group">
+      <label>Inventory Quantity</label>
+      <input type="number" id="prod-inventory" value="100">
+    </div>
+    <div id="add-product-error" class="error-msg hidden"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('add-product-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="createProduct()">Create Product</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ ORDER-DETAIL MODAL ═══════ -->
+<div id="order-detail-modal" class="modal-overlay">
+  <div class="modal">
+    <h3>Order Details</h3>
+    <div id="order-detail-content"><p class="loading-text">Loading...</p></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('order-detail-modal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/**
+ * Embedded Admin Panel — talks to Medusa Admin API at /admin/* (same-origin via ingress)
+ */
+
+// ─── Config ───
+const API_BASE = ''; // same-origin
+let authToken = null; // JWT from /admin/auth/token
+let sessionCookie = false;
+
+// ─── Admin API helper ───
+async function adminApi(path, options = {}) {
+  const url = `${API_BASE}/admin${path}`;
+  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+  if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+  const res = await fetch(url, { ...options, headers, credentials: 'include' });
+  if (res.status === 401) {
+    doLogout();
+    throw new Error('Session expired');
+  }
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ message: res.statusText }));
+    throw new Error(err.message || `Admin API error ${res.status}`);
+  }
+  if (res.status === 204) return {};
+  return res.json();
+}
+
+// ─── Auth ───
+async function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const errEl = document.getElementById('login-error');
+  errEl.classList.add('hidden');
+
+  try {
+    // Method 1: Session-based auth (cookie)
+    const res = await fetch(`${API_BASE}/admin/auth`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ email, password }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || 'Invalid credentials');
+    }
+    const data = await res.json();
+    // Medusa v1 sets a session cookie; also try JWT for admin API
+    sessionCookie = true;
+
+    // Try to get a JWT token as well
+    try {
+      const tokenRes = await fetch(`${API_BASE}/admin/auth/token`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email, password }),
+      });
+      if (tokenRes.ok) {
+        const tokenData = await tokenRes.json();
+        authToken = tokenData.access_token;
+      }
+    } catch(e) { /* JWT optional */ }
+
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('admin-shell').classList.remove('hidden');
+    loadOrders();
+  } catch (e) {
+    errEl.textContent = e.message;
+    errEl.classList.remove('hidden');
+  }
+}
+
+function doLogout() {
+  authToken = null;
+  sessionCookie = false;
+  document.getElementById('admin-shell').classList.add('hidden');
+  document.getElementById('login-screen').classList.remove('hidden');
+}
+
+// ─── Navigation ───
+document.querySelectorAll('.sidebar nav a').forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    const page = link.dataset.page;
+    document.querySelectorAll('.sidebar nav a').forEach(l => l.classList.remove('active'));
+    link.classList.add('active');
+    document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+    document.getElementById(`page-${page}`).classList.remove('hidden');
+
+    if (page === 'dashboard') loadDashboard();
+    else if (page === 'products') loadProducts();
+    else if (page === 'orders') loadOrders();
+    else if (page === 'customers') loadCustomers();
+    else if (page === 'settings') loadSettings();
+  });
+});
+
+// ─── Dashboard ───
+async function loadDashboard() {
+  try {
+    const [productsData, ordersData, customersData] = await Promise.all([
+      adminApi('/products?limit=1'),
+      adminApi('/orders?limit=5'),
+      adminApi('/customers?limit=1'),
+    ]);
+
+    const stats = document.getElementById('dashboard-stats');
+    stats.innerHTML = `
+      <div class="stat-card">
+        <div class="label">Total Products</div>
+        <div class="value">${productsData.count || 0}</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Total Orders</div>
+        <div class="value">${ordersData.count || 0}</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Customers</div>
+        <div class="value">${customersData.count || 0}</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Store Status</div>
+        <div class="value status-online">Online</div>
+        <div class="sub">API responding</div>
+      </div>
+    `;
+
+    // Recent orders
+    const ordersEl = document.getElementById('recent-orders');
+    if (!ordersData.orders || ordersData.orders.length === 0) {
+      ordersEl.innerHTML = '<p class="empty">No orders yet. Place an order from the storefront!</p>';
+    } else {
+      ordersEl.innerHTML = `<table>
+        <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody>${ordersData.orders.map(o => `
+          <tr class="clickable-row" onclick="viewOrder('${o.id}')">
+            <td><strong>${o.display_id ? '#' + o.display_id : o.id.slice(0,8)}</strong></td>
+            <td>${o.email || '—'}</td>
+            <td>${formatMoney(o.total, o.currency_code)}</td>
+            <td>${statusBadge(o.status)}</td>
+            <td>${new Date(o.created_at).toLocaleDateString()}</td>
+          </tr>
+        `).join('')}</tbody>
+      </table>`;
+    }
+  } catch (e) {
+    document.getElementById('dashboard-stats').innerHTML =
+      `<p class="error-msg">Failed to load dashboard: ${e.message}</p>`;
+  }
+}
+
+// ─── Products ───
+async function loadProducts() {
+  try {
+    const data = await adminApi('/products?limit=50');
+    const el = document.getElementById('products-table');
+
+    if (!data.products || data.products.length === 0) {
+      el.innerHTML = '<p class="empty">No products yet.</p>';
+      return;
+    }
+
+    el.innerHTML = `<table>
+      <thead><tr><th>Title</th><th>Handle</th><th>Variants</th><th>Status</th><th>Created</th></tr></thead>
+      <tbody>${data.products.map(p => `
+        <tr>
+          <td><strong>${esc(p.title)}</strong></td>
+          <td>${esc(p.handle || '')}</td>
+          <td>${p.variants ? p.variants.length : 0}</td>
+          <td>${statusBadge(p.status || 'published')}</td>
+          <td>${new Date(p.created_at).toLocaleDateString()}</td>
+        </tr>
+      `).join('')}</tbody>
+    </table>`;
+  } catch (e) {
+    document.getElementById('products-table').innerHTML =
+      `<p class="error-msg">Failed to load products: ${e.message}</p>`;
+  }
+}
+
+// ─── Orders ───
+async function loadOrders() {
+  try {
+    const data = await adminApi('/orders?limit=50');
+    const el = document.getElementById('orders-table');
+
+    if (!data.orders || data.orders.length === 0) {
+      el.innerHTML = '<p class="empty">No orders yet.</p>';
+      return;
+    }
+
+    el.innerHTML = `<table>
+      <thead><tr><th>Order</th><th>Email</th><th>Items</th><th>Total</th><th>Payment</th><th>Fulfillment</th><th>Date</th></tr></thead>
+      <tbody>${data.orders.map(o => `
+        <tr class="clickable-row" onclick="viewOrder('${o.id}')">
+          <td><strong>${o.display_id ? '#' + o.display_id : o.id.slice(0,8)}</strong></td>
+          <td>${esc(o.email || '—')}</td>
+          <td>${o.items ? o.items.length : 0}</td>
+          <td>${formatMoney(o.total, o.currency_code)}</td>
+          <td>${statusBadge(o.payment_status || 'pending')}</td>
+          <td>${statusBadge(o.fulfillment_status || 'not_fulfilled')}</td>
+          <td>${new Date(o.created_at).toLocaleDateString()}</td>
+        </tr>
+      `).join('')}</tbody>
+    </table>`;
+  } catch (e) {
+    document.getElementById('orders-table').innerHTML =
+      `<p class="error-msg">Failed to load orders: ${e.message}</p>`;
+  }
+}
+
+async function viewOrder(orderId) {
+  const content = document.getElementById('order-detail-content');
+  content.innerHTML = '<p class="loading-text">Loading...</p>';
+  openModal('order-detail-modal');
+
+  try {
+    const { order: o } = await adminApi(`/orders/${orderId}`);
+    content.innerHTML = `
+      <div class="detail-grid">
+        <div class="detail-item"><div class="label">Order ID</div><div class="value">${o.display_id ? '#' + o.display_id : o.id.slice(0,8)}</div></div>
+        <div class="detail-item"><div class="label">Email</div><div class="value">${esc(o.email || '—')}</div></div>
+        <div class="detail-item"><div class="label">Status</div><div class="value">${statusBadge(o.status)}</div></div>
+        <div class="detail-item"><div class="label">Payment</div><div class="value">${statusBadge(o.payment_status)}</div></div>
+        <div class="detail-item"><div class="label">Fulfillment</div><div class="value">${statusBadge(o.fulfillment_status || 'not_fulfilled')}</div></div>
+        <div class="detail-item"><div class="label">Total</div><div class="value">${formatMoney(o.total, o.currency_code)}</div></div>
+      </div>
+      <h4 class="section-heading">Items</h4>
+      <table>
+        <thead><tr><th>Product</th><th>Variant</th><th>Qty</th><th>Price</th></tr></thead>
+        <tbody>${(o.items || []).map(i => `
+          <tr>
+            <td>${esc(i.title)}</td>
+            <td>${esc(i.variant?.title || i.description || '—')}</td>
+            <td>${i.quantity}</td>
+            <td>${formatMoney(i.unit_price * i.quantity, o.currency_code)}</td>
+          </tr>
+        `).join('')}</tbody>
+      </table>
+      ${o.shipping_address ? `
+        <h4 class="section-heading">Shipping Address</h4>
+        <p>${esc(o.shipping_address.first_name || '')} ${esc(o.shipping_address.last_name || '')}<br>
+        ${esc(o.shipping_address.address_1 || '')}<br>
+        ${esc(o.shipping_address.city || '')}, ${esc(o.shipping_address.postal_code || '')} ${esc(o.shipping_address.country_code || '').toUpperCase()}</p>
+      ` : ''}
+    `;
+  } catch (e) {
+    content.innerHTML = `<p class="error-msg">Failed to load order: ${e.message}</p>`;
+  }
+}
+
+// ─── Customers ───
+async function loadCustomers() {
+  try {
+    const data = await adminApi('/customers?limit=50');
+    const el = document.getElementById('customers-table');
+
+    if (!data.customers || data.customers.length === 0) {
+      el.innerHTML = '<p class="empty">No customers yet.</p>';
+      return;
+    }
+
+    el.innerHTML = `<table>
+      <thead><tr><th>Name</th><th>Email</th><th>Orders</th><th>Joined</th></tr></thead>
+      <tbody>${data.customers.map(c => `
+        <tr>
+          <td>${esc(c.first_name || '')} ${esc(c.last_name || '')}</td>
+          <td>${esc(c.email)}</td>
+          <td>${c.orders ? c.orders.length : 0}</td>
+          <td>${new Date(c.created_at).toLocaleDateString()}</td>
+        </tr>
+      `).join('')}</tbody>
+    </table>`;
+  } catch (e) {
+    document.getElementById('customers-table').innerHTML =
+      `<p class="error-msg">Failed to load customers: ${e.message}</p>`;
+  }
+}
+
+// ─── Settings ───
+async function loadSettings() {
+  try {
+    const { store } = await adminApi('/store');
+    const el = document.getElementById('settings-detail');
+    el.innerHTML = `
+      <div class="detail-grid detail-grid-spaced">
+        <div class="detail-item"><div class="label">Store Name</div><div class="value">${esc(store.name || 'Medusa Store')}</div></div>
+        <div class="detail-item"><div class="label">Default Currency</div><div class="value">${(store.default_currency_code || 'usd').toUpperCase()}</div></div>
+        <div class="detail-item"><div class="label">Currencies</div><div class="value">${(store.currencies || []).map(c => c.code.toUpperCase()).join(', ') || '—'}</div></div>
+        <div class="detail-item"><div class="label">Storefront URL</div><div class="value"><a href="/" target="_blank" class="store-link">${window.location.origin}</a></div></div>
+      </div>
+      <h4 class="section-heading">Regions</h4>
+      <div id="settings-regions"><p class="loading-text">Loading regions...</p></div>
+    `;
+    // Load regions
+    const regionsData = await adminApi('/regions');
+    const regEl = document.getElementById('settings-regions');
+    if (regionsData.regions && regionsData.regions.length > 0) {
+      regEl.innerHTML = `<table>
+        <thead><tr><th>Region</th><th>Currency</th><th>Tax Rate</th><th>Countries</th></tr></thead>
+        <tbody>${regionsData.regions.map(r => `
+          <tr>
+            <td>${esc(r.name)}</td>
+            <td>${(r.currency_code || '').toUpperCase()}</td>
+            <td>${r.tax_rate || 0}%</td>
+            <td>${(r.countries || []).map(c => c.iso_2.toUpperCase()).join(', ') || '—'}</td>
+          </tr>
+        `).join('')}</tbody>
+      </table>`;
+    } else {
+      regEl.innerHTML = '<p class="empty">No regions configured.</p>';
+    }
+  } catch (e) {
+    document.getElementById('settings-detail').innerHTML =
+      `<p class="error-msg">Failed to load settings: ${e.message}</p>`;
+  }
+}
+
+// ─── Create Product ───
+function openAddProduct() {
+  document.getElementById('add-product-error').classList.add('hidden');
+  openModal('add-product-modal');
+}
+
+async function createProduct() {
+  const errEl = document.getElementById('add-product-error');
+  errEl.classList.add('hidden');
+
+  const title = document.getElementById('prod-title').value.trim();
+  const description = document.getElementById('prod-description').value.trim();
+  const handle = document.getElementById('prod-handle').value.trim();
+  const variantTitle = document.getElementById('prod-variant-title').value.trim() || 'Default';
+  const price = parseInt(document.getElementById('prod-price').value) || 1000;
+  const currency = document.getElementById('prod-currency').value.trim().toLowerCase() || 'usd';
+  const inventory = parseInt(document.getElementById('prod-inventory').value) || 100;
+
+  if (!title) {
+    errEl.textContent = 'Title is required';
+    errEl.classList.remove('hidden');
+    return;
+  }
+
+  try {
+    const product = await adminApi('/products', {
+      method: 'POST',
+      body: JSON.stringify({
+        title,
+        description: description || undefined,
+        handle: handle || undefined,
+        is_giftcard: false,
+        discountable: true,
+        options: [{ title: 'Default option' }],
+        variants: [{
+          title: variantTitle,
+          inventory_quantity: inventory,
+          manage_inventory: true,
+          options: [{ value: 'Default' }],
+          prices: [{ amount: price, currency_code: currency }],
+        }],
+        status: 'published',
+      }),
+    });
+
+    closeModal('add-product-modal');
+    // Clear form
+    document.getElementById('prod-title').value = '';
+    document.getElementById('prod-description').value = '';
+    document.getElementById('prod-handle').value = '';
+    loadProducts();
+  } catch (e) {
+    errEl.textContent = e.message;
+    errEl.classList.remove('hidden');
+  }
+}
+
+// ─── Helpers ───
+function formatMoney(amount, currency = 'usd') {
+  if (amount == null) return '—';
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: (currency || 'usd').toUpperCase(),
+    minimumFractionDigits: 2,
+  }).format(amount / 100);
+}
+
+function statusBadge(status) {
+  if (!status) return '<span class="badge badge-gray">unknown</span>';
+  const s = status.toLowerCase();
+  let cls = 'badge-gray';
+  if (['completed', 'paid', 'captured', 'published', 'fulfilled', 'shipped'].includes(s)) cls = 'badge-green';
+  else if (['pending', 'awaiting', 'requires_action', 'not_paid'].includes(s)) cls = 'badge-yellow';
+  else if (['processing', 'not_fulfilled', 'partially_fulfilled'].includes(s)) cls = 'badge-blue';
+  else if (['canceled', 'cancelled', 'refunded', 'failed'].includes(s)) cls = 'badge-red';
+  return `<span class="badge ${cls}">${s.replace(/_/g, ' ')}</span>`;
+}
+
+function esc(str) {
+  if (!str) return '';
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+// Close modals on backdrop click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) overlay.classList.remove('show');
+  });
+});
+</script>
+</body>
+</html>

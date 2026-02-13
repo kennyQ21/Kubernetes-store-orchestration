@@ -1,0 +1,72 @@
+# Default values for the platform chart
+environment: local
+baseDomain: localhost
+
+# ─── Backend API ─────────────────────────────────
+backend:
+  image:
+    repository: platform-backend
+    tag: latest
+    pullPolicy: IfNotPresent
+  replicas: 1
+  port: 8000
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  env:
+    maxStoresPerUser: "10"
+    provisioningTimeoutSeconds: "300"
+    rateLimitRequests: "10"
+    rateLimitWindowSeconds: "60"
+
+# ─── Dashboard ──────────────────────────────────────
+dashboard:
+  image:
+    repository: platform-dashboard
+    tag: latest
+    pullPolicy: IfNotPresent
+  replicas: 1
+  port: 80
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+# ─── Platform Database (PostgreSQL) ─────────────────
+postgresql:
+  image:
+    repository: postgres
+    tag: "15-alpine"
+    pullPolicy: IfNotPresent
+  port: 5432
+  database: platform
+  username: platform
+  password: ""  # Generated if empty
+  storage:
+    size: 2Gi
+    storageClass: ""
+
+# ─── Ingress ─────────────────────────────────────────
+ingress:
+  enabled: true
+  className: nginx
+  domain: ""  # e.g. platform.localhost
+  tls:
+    enabled: false
+    secretName: ""
+
+# ─── RBAC ────────────────────────────────────────────
+rbac:
+  enabled: true
+
+# ─── Service Account ────────────────────────────────
+serviceAccount:
+  create: true
+  name: store-platform-sa

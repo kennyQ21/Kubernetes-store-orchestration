@@ -1,0 +1,34 @@
+storeName: "my-store"
+
+stub:
+  image:
+    repository: nginx
+    tag: "1.25-alpine"
+    pullPolicy: IfNotPresent
+  port: 80
+  resources:
+    requests:
+      cpu: 50m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 64Mi
+
+ingress:
+  enabled: true
+  className: nginx
+  storeDomain: ""
+  adminDomain: ""
+  tls:
+    enabled: false
+    secretName: ""
+
+resourceQuota:
+  enabled: true
+  hard:
+    requestsCpu: "1"
+    requestsMemory: 1Gi
+    limitsCpu: "2"
+    limitsMemory: 2Gi
+    pods: "5"
+    persistentvolumeclaims: "2"

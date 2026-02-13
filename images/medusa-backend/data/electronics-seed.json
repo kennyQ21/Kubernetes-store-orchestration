@@ -1,0 +1,149 @@
+{
+  "store": {
+    "currencies": ["eur", "usd"]
+  },
+  "regions": [
+    {
+      "id": "test-region",
+      "name": "North America",
+      "currency_code": "usd",
+      "tax_rate": 0,
+      "payment_providers": ["manual"],
+      "fulfillment_providers": ["manual"],
+      "countries": ["us"]
+    }
+  ],
+  "products": [
+    {
+      "title": "Wireless Noise-Cancelling Headphones",
+      "subtitle": "Premium Audio",
+      "description": "Experience crystal-clear sound with active noise cancellation and 30-hour battery life",
+      "handle": "wireless-headphones",
+      "is_giftcard": false,
+      "weight": 250,
+      "images": [],
+      "options": [
+        {
+          "title": "Color",
+          "values": ["Black", "Silver", "Navy"]
+        }
+      ],
+      "variants": [
+        {
+          "title": "Black",
+          "prices": [{ "currency_code": "usd", "amount": 14999 }, { "currency_code": "eur", "amount": 13999 }],
+          "options": [{ "value": "Black" }],
+          "inventory_quantity": 75,
+          "manage_inventory": true
+        },
+        {
+          "title": "Silver",
+          "prices": [{ "currency_code": "usd", "amount": 14999 }, { "currency_code": "eur", "amount": 13999 }],
+          "options": [{ "value": "Silver" }],
+          "inventory_quantity": 50,
+          "manage_inventory": true
+        },
+        {
+          "title": "Navy",
+          "prices": [{ "currency_code": "usd", "amount": 15999 }, { "currency_code": "eur", "amount": 14999 }],
+          "options": [{ "value": "Navy" }],
+          "inventory_quantity": 30,
+          "manage_inventory": true
+        }
+      ]
+    },
+    {
+      "title": "Mechanical Keyboard",
+      "subtitle": "RGB Backlit",
+      "description": "Compact 75% layout mechanical keyboard with hot-swappable switches and USB-C",
+      "handle": "mechanical-keyboard",
+      "is_giftcard": false,
+      "weight": 800,
+      "images": [],
+      "options": [
+        {
+          "title": "Switch Type",
+          "values": ["Red", "Blue", "Brown"]
+        }
+      ],
+      "variants": [
+        {
+          "title": "Red Switches",
+          "prices": [{ "currency_code": "usd", "amount": 8999 }, { "currency_code": "eur", "amount": 8499 }],
+          "options": [{ "value": "Red" }],
+          "inventory_quantity": 100,
+          "manage_inventory": true
+        },
+        {
+          "title": "Blue Switches",
+          "prices": [{ "currency_code": "usd", "amount": 8999 }, { "currency_code": "eur", "amount": 8499 }],
+          "options": [{ "value": "Blue" }],
+          "inventory_quantity": 80,
+          "manage_inventory": true
+        },
+        {
+          "title": "Brown Switches",
+          "prices": [{ "currency_code": "usd", "amount": 9499 }, { "currency_code": "eur", "amount": 8999 }],
+          "options": [{ "value": "Brown" }],
+          "inventory_quantity": 60,
+          "manage_inventory": true
+        }
+      ]
+    },
+    {
+      "title": "USB-C Hub 7-in-1",
+      "subtitle": "Laptop Accessory",
+      "description": "Premium USB-C hub with HDMI 4K, SD card reader, 3x USB-A, and PD charging",
+      "handle": "usb-c-hub",
+      "is_giftcard": false,
+      "weight": 120,
+      "images": [],
+      "options": [
+        {
+          "title": "Color",
+          "values": ["Space Gray", "Silver"]
+        }
+      ],
+      "variants": [
+        {
+          "title": "Space Gray",
+          "prices": [{ "currency_code": "usd", "amount": 3999 }, { "currency_code": "eur", "amount": 3699 }],
+          "options": [{ "value": "Space Gray" }],
+          "inventory_quantity": 200,
+          "manage_inventory": true
+        },
+        {
+          "title": "Silver",
+          "prices": [{ "currency_code": "usd", "amount": 3999 }, { "currency_code": "eur", "amount": 3699 }],
+          "options": [{ "value": "Silver" }],
+          "inventory_quantity": 200,
+          "manage_inventory": true
+        }
+      ]
+    }
+  ],
+  "shipping_options": [
+    {
+      "name": "Standard Shipping",
+      "region_id": "test-region",
+      "provider_id": "manual",
+      "data": { "id": "manual-fulfillment" },
+      "price_type": "flat_rate",
+      "amount": 599
+    },
+    {
+      "name": "Express Shipping",
+      "region_id": "test-region",
+      "provider_id": "manual",
+      "data": { "id": "manual-fulfillment" },
+      "price_type": "flat_rate",
+      "amount": 1499
+    }
+  ],
+  "users": [
+    {
+      "email": "admin@medusa-test.com",
+      "password": "supersecret"
+    }
+  ]
+}

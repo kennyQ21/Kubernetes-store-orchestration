@@ -1,0 +1,66 @@
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "medusa-store.fullname" . }}-ingress
+  labels:
+    {{- include "medusa-store.labels" . | nindent 4 }}
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "120"
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  {{- if .Values.ingress.tls.enabled }}
+  tls:
+    - hosts:
+        - {{ .Values.ingress.storeDomain }}
+        - {{ .Values.ingress.adminDomain }}
+      secretName: {{ .Values.ingress.tls.secretName | default (printf "%s-tls" (include "medusa-store.fullname" .)) }}
+  {{- end }}
+  rules:
+    # Storefront rule — customer-facing shop
+    - host: {{ .Values.ingress.storeDomain }}
+      http:
+        paths:
+          # Proxy Medusa Store API on same origin (avoids CORS / IPv6 issues)
+          - path: /store
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "medusa-store.fullname" . }}-medusa
+                port:
+                  number: {{ .Values.medusa.port }}
+          - path: /admin
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "medusa-store.fullname" . }}-medusa
+                port:
+                  number: {{ .Values.medusa.port }}
+          - path: /health
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "medusa-store.fullname" . }}-medusa
+                port:
+                  number: {{ .Values.medusa.port }}
+          # Everything else → static storefront
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "medusa-store.fullname" . }}-storefront
+                port:
+                  number: 80
+    # Admin/API rule — Medusa backend (API + Admin UI at /app)
+    - host: {{ .Values.ingress.adminDomain }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "medusa-store.fullname" . }}-medusa
+                port:
+                  number: {{ .Values.medusa.port }}
+{{- end }}

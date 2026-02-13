@@ -1,0 +1,162 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "woo-store.fullname" . }}-stub-page
+  labels:
+    {{- include "woo-store.labels" . | nindent 4 }}
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>WooCommerce — Coming Soon</title>
+      <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+          display: flex; align-items: center; justify-content: center;
+          min-height: 100vh;
+          background: linear-gradient(135deg, #667eea, #764ba2);
+          color: white;
+        }
+        .container { text-align: center; padding: 40px; max-width: 600px; }
+        h1 { font-size: 2.5rem; margin-bottom: 16px; }
+        p { font-size: 1.1rem; opacity: 0.9; margin-bottom: 24px; line-height: 1.6; }
+        .badge {
+          display: inline-block;
+          background: rgba(255,255,255,0.2);
+          padding: 8px 20px;
+          border-radius: 24px;
+          font-weight: 600;
+          font-size: 0.9rem;
+        }
+        .store-name { font-size: 1.2rem; opacity: 0.7; margin-top: 20px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <h1>🛍️ WooCommerce</h1>
+        <span class="badge">Coming Soon</span>
+        <p style="margin-top: 24px">
+          This store engine is under development. The platform architecture supports
+          WooCommerce (WordPress + WC plugin) as a pluggable engine alongside MedusaJS.
+        </p>
+        <p>
+          The Helm chart structure, namespace isolation, and ingress routing are all
+          pre-built — only the WooCommerce container images and seed data need to be added.
+        </p>
+        <div class="store-name">Store: {{ .Values.storeName }}</div>
+      </div>
+    </body>
+    </html>
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "woo-store.fullname" . }}-stub
+  labels:
+    {{- include "woo-store.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "woo-store.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "woo-store.selectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: stub
+          image: "{{ .Values.stub.image.repository }}:{{ .Values.stub.image.tag }}"
+          imagePullPolicy: {{ .Values.stub.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.stub.port }}
+              name: http
+          volumeMounts:
+            - name: stub-page
+              mountPath: /usr/share/nginx/html
+          resources:
+            {{- toYaml .Values.stub.resources | nindent 12 }}
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+      volumes:
+        - name: stub-page
+          configMap:
+            name: {{ include "woo-store.fullname" . }}-stub-page
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "woo-store.fullname" . }}-storefront
+  labels:
+    {{- include "woo-store.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: http
+      name: http
+  selector:
+    {{- include "woo-store.selectorLabels" . | nindent 4 }}
+---
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "woo-store.fullname" . }}-ingress
+  labels:
+    {{- include "woo-store.labels" . | nindent 4 }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  rules:
+    - host: {{ .Values.ingress.storeDomain }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "woo-store.fullname" . }}-storefront
+                port:
+                  number: 80
+    - host: {{ .Values.ingress.adminDomain }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "woo-store.fullname" . }}-storefront
+                port:
+                  number: 80
+{{- end }}
+---
+{{- if .Values.resourceQuota.enabled }}
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: {{ include "woo-store.fullname" . }}-quota
+  labels:
+    {{- include "woo-store.labels" . | nindent 4 }}
+spec:
+  hard:
+    requests.cpu: {{ .Values.resourceQuota.hard.requestsCpu | quote }}
+    requests.memory: {{ .Values.resourceQuota.hard.requestsMemory | quote }}
+    limits.cpu: {{ .Values.resourceQuota.hard.limitsCpu | quote }}
+    limits.memory: {{ .Values.resourceQuota.hard.limitsMemory | quote }}
+    pods: {{ .Values.resourceQuota.hard.pods | quote }}
+    persistentvolumeclaims: {{ .Values.resourceQuota.hard.persistentvolumeclaims | quote }}
+{{- end }}
